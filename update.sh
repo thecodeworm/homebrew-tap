@@ -5,11 +5,11 @@ cd "$(dirname "$0")"
 repo=https://github.com/thecodeworm/whynot
 tag=$(curl -fsSLo /dev/null -w '%{url_effective}' "$repo/releases/latest")
 tag=${tag##*/}
-case $tag in v[0-9]*) ;; *) echo "unexpected version: $tag" >&2; exit 1 ;; esac
+printf '%s\n' "$tag" | grep -qxE 'v[0-9]+\.[0-9]+\.[0-9]+' || { echo "unexpected version: $tag" >&2; exit 1; }
 sums=$(curl -fsSL "$repo/releases/download/$tag/checksums.txt")
 sum() {
   s=$(printf '%s\n' "$sums" | awk -v f="$1" '$2 == f { print $1 }')
-  [ ${#s} = 64 ] || { echo "no checksum for $1" >&2; exit 1; }
+  printf '%s\n' "$s" | grep -qxE '[0-9a-f]{64}' || { echo "no checksum for $1" >&2; exit 1; }
   echo "$s"
 }
 mac_arm=$(sum whynot-darwin-arm64) mac_intel=$(sum whynot-darwin-amd64)
