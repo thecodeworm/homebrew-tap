@@ -1,0 +1,34 @@
+# Checks for a new whynot release every day, tests it, then updates the formula.
+name: update
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # save the updated formula
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: ./update.sh
+      - name: Install and test it
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: |
+          brew tap-new --no-git local/check
+          cp Formula/whynot.rb "$(brew --repository local/check)/Formula/"
+          brew install local/check/whynot
+          brew test local/check/whynot
+      - name: Save the new version
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "whynot $(sed -n 's/^  version "\(.*\)"/\1/p' Formula/whynot.rb)"
+          git push

@@ -1,0 +1,59 @@
+#!/bin/sh
+# Points the formula at the latest whynot release.
+set -eu
+cd "$(dirname "$0")"
+repo=https://github.com/thecodeworm/whynot
+tag=$(curl -fsSLo /dev/null -w '%{url_effective}' "$repo/releases/latest")
+tag=${tag##*/}
+case $tag in v[0-9]*) ;; *) echo "unexpected version: $tag" >&2; exit 1 ;; esac
+sums=$(curl -fsSL "$repo/releases/download/$tag/checksums.txt")
+sum() {
+  s=$(printf '%s\n' "$sums" | awk -v f="whynot-$1" '$2 == f { print $1 }')
+  [ ${#s} = 64 ] || { echo "no checksum for $1" >&2; exit 1; }
+  echo "$s"
+}
+mac_arm=$(sum darwin-arm64) mac_intel=$(sum darwin-amd64)
+linux_arm=$(sum linux-arm64) linux_intel=$(sum linux-amd64)
+cat > Formula/whynot.rb <<EOF
+# Written by update.sh. Change that file instead.
+class Whynot < Formula
+  desc "Find out why a command works in your terminal but fails in cron or CI"
+  homepage "$repo"
+  version "${tag#v}"
+  license "MIT"
+
+  on_macos do
+    on_arm do
+      url "$repo/releases/download/$tag/whynot-darwin-arm64"
+      sha256 "$mac_arm"
+    end
+    on_intel do
+      url "$repo/releases/download/$tag/whynot-darwin-amd64"
+      sha256 "$mac_intel"
+    end
+  end
+
+  on_linux do
+    on_arm do
+      url "$repo/releases/download/$tag/whynot-linux-arm64"
+      sha256 "$linux_arm"
+    end
+    on_intel do
+      url "$repo/releases/download/$tag/whynot-linux-amd64"
+      sha256 "$linux_intel"
+    end
+  end
+
+  def install
+    bin.install Dir["whynot-*"].first => "whynot"
+    chmod 0755, bin/"whynot"
+    generate_completions_from_executable(bin/"whynot", "completion", shells: [:bash, :zsh, :fish])
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/whynot version")
+    assert_match "It works there too", shell_output("#{bin}/whynot cron --yes -- true")
+  end
+end
+EOF
+echo "whynot $tag"
