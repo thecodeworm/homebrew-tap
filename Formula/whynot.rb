@@ -2,28 +2,28 @@
 class Whynot < Formula
   desc "Find out why a command works in your terminal but fails in cron or CI"
   homepage "https://github.com/thecodeworm/whynot"
-  version "0.3.0"
+  version "0.4.0"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/thecodeworm/whynot/releases/download/v0.3.0/whynot-darwin-arm64"
-      sha256 "aa24fa0d91cead82f234b9c865431b243a9616c3d44ad51d87de20b4c8984d62"
+      url "https://github.com/thecodeworm/whynot/releases/download/v0.4.0/whynot-darwin-arm64"
+      sha256 "fc069c5315893b108e91045e315905caebe8e59aac5016fa235020b07a3b5437"
     end
     on_intel do
-      url "https://github.com/thecodeworm/whynot/releases/download/v0.3.0/whynot-darwin-amd64"
-      sha256 "c2920a63c9c54113ff2e0c65380811186525b6e39ee9f3bf6e087819b568d584"
+      url "https://github.com/thecodeworm/whynot/releases/download/v0.4.0/whynot-darwin-amd64"
+      sha256 "8188caf298d3b394b8dc85514587b90bb1806790141e9577aab5facf0708bd5d"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/thecodeworm/whynot/releases/download/v0.3.0/whynot-linux-arm64"
-      sha256 "b8e8977007820c76b932966ab8d0074f8601bef6b9473f443a5bbad7a91bcb48"
+      url "https://github.com/thecodeworm/whynot/releases/download/v0.4.0/whynot-linux-arm64"
+      sha256 "b2d4e15253b32c053739277e17997af24c53d8c3e63c99c42d81694cf48c7262"
     end
     on_intel do
-      url "https://github.com/thecodeworm/whynot/releases/download/v0.3.0/whynot-linux-amd64"
-      sha256 "44e17fec049d5bd2783b9be00f4fc1709554b163e8e76a459a40ab9e37b3a0c0"
+      url "https://github.com/thecodeworm/whynot/releases/download/v0.4.0/whynot-linux-amd64"
+      sha256 "9bb8eb6c30c32ab164cd7557974629445c55a320fe88b17679112fb0bcf4e4f5"
     end
   end
 
