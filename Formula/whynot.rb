@@ -2,33 +2,33 @@
 class Whynot < Formula
   desc "Find out why a command works in your terminal but fails in cron or CI"
   homepage "https://github.com/thecodeworm/whynot"
-  version "0.5.0"
+  version "0.5.1"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/thecodeworm/whynot/releases/download/v0.5.0/whynot-darwin-arm64"
-      sha256 "bbf126b92af22bd2c6d290cd029d53c48d7f8d6b9605966b2fd2f7122c7f9424"
+      url "https://github.com/thecodeworm/whynot/releases/download/v0.5.1/whynot-darwin-arm64"
+      sha256 "9784a23d3e79cfd6324578ff93846627301a27fd3de46972f44526fceebfc6f7"
     end
     on_intel do
-      url "https://github.com/thecodeworm/whynot/releases/download/v0.5.0/whynot-darwin-amd64"
-      sha256 "ac8aa95e040d0ccc559937408ba1ed313581ba340a2e1e44d37eb5e17370f43c"
+      url "https://github.com/thecodeworm/whynot/releases/download/v0.5.1/whynot-darwin-amd64"
+      sha256 "adee7abfdf817e3cf9f50fb7d9c360b3b8c0f37778e3de1f589388741b2c7a57"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/thecodeworm/whynot/releases/download/v0.5.0/whynot-linux-arm64"
-      sha256 "b3f4d26e8c4a4ef4e915dadedaf71eca9e0d43d52b8c77e1980775b1f8be2041"
+      url "https://github.com/thecodeworm/whynot/releases/download/v0.5.1/whynot-linux-arm64"
+      sha256 "7cc4c23648ec6da572189fd8a3c0fc95ef081e22911e665acc5c41758ba400ca"
     end
     on_intel do
-      url "https://github.com/thecodeworm/whynot/releases/download/v0.5.0/whynot-linux-amd64"
-      sha256 "32fbbcf26956e955382c6180070fd69697fad509ddb8de7c010f255176770ccc"
+      url "https://github.com/thecodeworm/whynot/releases/download/v0.5.1/whynot-linux-amd64"
+      sha256 "2a3e34f9e23dd1d2c83b536699d54c814fadf24e867cb10d77bb48422be78704"
     end
   end
 
   resource "manual" do
-    url "https://github.com/thecodeworm/whynot/releases/download/v0.5.0/whynot.1"
+    url "https://github.com/thecodeworm/whynot/releases/download/v0.5.1/whynot.1"
     sha256 "03b1c570dde97da5fafeb37ae57798a1352faa46ae25b65a1f064fd21c67447a"
   end
 
