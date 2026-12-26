@@ -8,12 +8,13 @@ tag=${tag##*/}
 case $tag in v[0-9]*) ;; *) echo "unexpected version: $tag" >&2; exit 1 ;; esac
 sums=$(curl -fsSL "$repo/releases/download/$tag/checksums.txt")
 sum() {
-  s=$(printf '%s\n' "$sums" | awk -v f="whynot-$1" '$2 == f { print $1 }')
+  s=$(printf '%s\n' "$sums" | awk -v f="$1" '$2 == f { print $1 }')
   [ ${#s} = 64 ] || { echo "no checksum for $1" >&2; exit 1; }
   echo "$s"
 }
-mac_arm=$(sum darwin-arm64) mac_intel=$(sum darwin-amd64)
-linux_arm=$(sum linux-arm64) linux_intel=$(sum linux-amd64)
+mac_arm=$(sum whynot-darwin-arm64) mac_intel=$(sum whynot-darwin-amd64)
+linux_arm=$(sum whynot-linux-arm64) linux_intel=$(sum whynot-linux-amd64)
+manual=$(sum whynot.1)
 cat > Formula/whynot.rb <<EOF
 # Written by update.sh. Change that file instead.
 class Whynot < Formula
@@ -44,15 +45,22 @@ class Whynot < Formula
     end
   end
 
+  resource "manual" do
+    url "$repo/releases/download/$tag/whynot.1"
+    sha256 "$manual"
+  end
+
   def install
     bin.install Dir["whynot-*"].first => "whynot"
     chmod 0755, bin/"whynot"
     generate_completions_from_executable(bin/"whynot", "completion", shells: [:bash, :zsh, :fish])
+    resource("manual").stage { man1.install "whynot.1" }
   end
 
   test do
     assert_match version.to_s, shell_output("#{bin}/whynot version")
     assert_match "It works there too", shell_output("#{bin}/whynot cron --yes -- true")
+    assert_path_exists man1/"whynot.1"
   end
 end
 EOF
