@@ -12,7 +12,7 @@ concurrency:
   group: update
 jobs:
   update:
-    runs-on: macos-latest
+    runs-on: macos-15-intel # GitHub often has no free Apple Silicon Mac, and then the job fails
     timeout-minutes: 15
     permissions:
       contents: write # save the updated formula
