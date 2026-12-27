@@ -6,48 +6,91 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-permissions:
-  contents: read
+permissions: {}
 concurrency:
   group: update
 jobs:
-  update:
+  # Writes the formula and checks its files, without running them.
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      formula: ${{ steps.formula.outputs.formula }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./update.sh
+      - name: Check that the whynot repository built these files, from its main branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          formula=$GITHUB_WORKSPACE/Formula/whynot.rb
+          mkdir "$RUNNER_TEMP/files"
+          cd "$RUNNER_TEMP/files"
+          tag=v$(sed -n 's/^  version "\(.*\)"$/\1/p' "$formula")
+          # A tag can point anywhere, so its own release workflow cannot be
+          # trusted to check this.
+          commit=$(gh api "repos/thecodeworm/whynot/commits/tags/$tag" --jq .sha)
+          place=$(gh api "repos/thecodeworm/whynot/compare/main...$commit" --jq .status)
+          case $place in
+            behind | identical) ;;
+            *) echo "::error::$tag is not on whynot's main branch."; exit 1 ;;
+          esac
+          gh release download "$tag" -R thecodeworm/whynot
+          for f in whynot-darwin-arm64 whynot-darwin-amd64 whynot-linux-arm64 whynot-linux-amd64 whynot.1; do
+            sum=$(sha256sum "$f")
+            grep -F -A 1 "/$tag/$f\"" "$formula" | grep -qF "sha256 \"${sum%% *}\""
+            gh attestation verify "$f" -R thecodeworm/whynot --deny-self-hosted-runners \
+              --signer-workflow thecodeworm/whynot/.github/workflows/release.yml \
+              --source-ref "refs/tags/$tag" --source-digest "$commit"
+          done
+      - id: formula
+        run: |
+          {
+            echo 'formula<<END_OF_FORMULA'
+            cat Formula/whynot.rb
+            echo END_OF_FORMULA
+          } >> "$GITHUB_OUTPUT"
+
+  # The only job that runs whynot. It has no token and hands nothing on.
+  test:
+    needs: prepare
     runs-on: macos-15-intel # GitHub often has no free Apple Silicon Mac, and then the job fails
     timeout-minutes: 15
+    steps:
+      - name: Install and test it
+        env:
+          FORMULA: ${{ needs.prepare.outputs.formula }}
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: |
+          brew tap-new --no-git local/check
+          printf '%s\n' "$FORMULA" > "$(brew --repository local/check)/Formula/whynot.rb"
+          brew install local/check/whynot
+          brew test local/check/whynot
+
+  # Saves what prepare wrote, on a machine where whynot never ran.
+  save:
+    needs: [prepare, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: write # save the updated formula
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false # whynot runs below, and must not see the token
-      - run: ./update.sh
-      - name: Check that the whynot repository built these files
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir "$RUNNER_TEMP/files" && cd "$RUNNER_TEMP/files"
-          tag=v$(sed -n 's/^  version "\(.*\)"/\1/p' "$GITHUB_WORKSPACE/Formula/whynot.rb")
-          gh release download "$tag" -R thecodeworm/whynot -p 'whynot*'
-          for f in whynot*; do
-            grep -qF "\"$(shasum -a 256 "$f" | cut -d ' ' -f 1)\"" "$GITHUB_WORKSPACE/Formula/whynot.rb"
-            gh attestation verify "$f" -R thecodeworm/whynot \
-              --signer-workflow thecodeworm/whynot/.github/workflows/release.yml --source-ref "refs/tags/$tag"
-          done
-      - name: Install and test it
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: 1
-        run: |
-          brew tap-new --no-git local/check
-          cp Formula/whynot.rb "$(brew --repository local/check)/Formula/"
-          brew install local/check/whynot
-          brew test local/check/whynot
+          persist-credentials: false
       - name: Save the new version
         env:
+          FORMULA: ${{ needs.prepare.outputs.formula }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          printf '%s\n' "$FORMULA" > Formula/whynot.rb
           git diff --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "whynot $(sed -n 's/^  version "\(.*\)"/\1/p' Formula/whynot.rb)"
+          git commit -m "whynot $(sed -n 's/^  version "\(.*\)"$/\1/p' Formula/whynot.rb)" Formula/whynot.rb
           gh auth setup-git
           git push
