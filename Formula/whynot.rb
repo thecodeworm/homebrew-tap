@@ -2,34 +2,34 @@
 class Whynot < Formula
   desc "Find out why a command works in your terminal but fails in cron or CI"
   homepage "https://github.com/thecodeworm/whynot"
-  version "0.6.0"
+  version "0.7.0"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/thecodeworm/whynot/releases/download/v0.6.0/whynot-darwin-arm64"
-      sha256 "39349ecc7d052c009acd01f50db014c6f51c5d917ce26c63d011a2aa9a092fa9"
+      url "https://github.com/thecodeworm/whynot/releases/download/v0.7.0/whynot-darwin-arm64"
+      sha256 "a52d8863dacec13124ec3ebf6e396bbb7fa776535e58af66147de1adb1be6a5a"
     end
     on_intel do
-      url "https://github.com/thecodeworm/whynot/releases/download/v0.6.0/whynot-darwin-amd64"
-      sha256 "df9cf1597ad7928819bd4c3bc8f00c5bffa3c13bad40fd6dc2ef3ad94c389b3e"
+      url "https://github.com/thecodeworm/whynot/releases/download/v0.7.0/whynot-darwin-amd64"
+      sha256 "c8b169be9f1a40154a202daf5a2dc0d4a5db1a83b8a392475f331627e06972f7"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/thecodeworm/whynot/releases/download/v0.6.0/whynot-linux-arm64"
-      sha256 "a62f9fee358105cdfefaad9b46ffbf98d19326e692faa308c92a80e402ad978c"
+      url "https://github.com/thecodeworm/whynot/releases/download/v0.7.0/whynot-linux-arm64"
+      sha256 "989fe9263b336567ec9eedaba583e11baeb1a7be6dd0940c1c56eb2ae8183e67"
     end
     on_intel do
-      url "https://github.com/thecodeworm/whynot/releases/download/v0.6.0/whynot-linux-amd64"
-      sha256 "565a3e1af4b9885a78254f1c878b80ad5e095c4bf17f184e0496cb7039fdcfc3"
+      url "https://github.com/thecodeworm/whynot/releases/download/v0.7.0/whynot-linux-amd64"
+      sha256 "593f74b67356684af4814347d67826fadb57e3124e18efb005083f3f172c6186"
     end
   end
 
   resource "manual" do
-    url "https://github.com/thecodeworm/whynot/releases/download/v0.6.0/whynot.1"
-    sha256 "3a0ca76c55fd2fa7d824a671e723f0908ef1ea8d7fe0e01f7cbfab0566f7617d"
+    url "https://github.com/thecodeworm/whynot/releases/download/v0.7.0/whynot.1"
+    sha256 "38cab0bbc803bc4b739d0f4a98f16fdfca8e6007d86273a499f8b09458417354"
   end
 
   def install
